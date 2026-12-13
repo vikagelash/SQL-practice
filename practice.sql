@@ -197,3 +197,170 @@ INNER JOIN dbo.Course AS c
 GROUP BY c.course_id, course_name;
 
 
+
+
+---- Task 12  Aggregate after LEFT JOIN
+-- Keep every Course and count matching Enrollment rows.
+-- Use COUNT(e.enrollment_id), not COUNT(*).
+-- Explain why an unmatched Course must return 0.
+
+-- Write your query here:
+
+
+SELECT 
+	c.course_id,
+	c.course_name,
+	COUNT(e.enrollment_id) AS enrollments
+
+FROM dbo.Enrollment AS e
+LEFT JOIN dbo.Course AS c
+	ON e.course_id = c.course_id
+GROUP BY c.course_id, c.course_name;
+
+
+
+-- Task 13  Compare COUNT expressions
+-- In one LEFT JOIN query, return COUNT(*) and COUNT(e.enrollment_id)
+-- for each Course. Compare the result for Academic Writing.
+-- Explain which count answers the business question correctly.
+
+-- Write your query here:
+
+
+SELECT 
+	c.course_id,
+	c.course_name,
+	COUNT(e.enrollment_id) AS real_enrollments,
+	COUNT(*) AS all_enrollment
+FROM dbo.Enrollment AS e
+LEFT JOIN dbo.Course AS c
+	ON c.course_id = e.course_id
+GROUP BY c.course_id, c.course_name
+;
+
+
+--- Task 14  COUNT DISTINCT
+-- Count enrollment rows and distinct Students for each Lecturer.
+-- Join Lecturer to Course and Course to Enrollment.
+-- Keep Lecturers without courses.
+-- Explain why the two counts can differ.
+
+-- Write your query here:
+
+
+SELECT
+	l.lecturer_id,
+	COUNT(DISTINCT e.student_id) AS all_enrollments,
+	COUNT(e.enrollment_id) AS students
+FROM dbo.Enrollment AS e
+LEFT JOIN dbo.Course AS c
+ON c.course_id = e.course_id
+LEFT JOIN dbo.Lecturer AS l
+ON l.lecturer_id = c.lecturer_id
+GROUP BY l.lecturer_id;
+
+
+-- Task 15  NULL group
+-- Group Courses by lecturer_id.
+-- Return course count and total credits.
+-- Use COALESCE and CAST to label NULL as Unassigned.
+-- Explain how GROUP BY handles NULL.
+
+-- Write your query here:
+
+
+
+SELECT 
+	COALESCE(CAST(c.lecturer_id AS VARCHAR(10)), 'Unassigned') AS lecturer_id,
+	COUNT(c.course_id) AS total_courses,
+	SUM(c.credits) AS total_credits
+FROM dbo.Course AS c
+GROUP BY c.lecturer_id;
+
+
+
+
+-- Task 16  HAVING with AVG
+-- Return majors whose average known GPA is at least 3.40.
+-- Include StudentCount and AverageGPA.
+-- Explain why AVG(gpa) ignores NULL.
+
+-- Write your query here:
+
+
+SELECT 
+	CONCAT(s.major, 'Unassigned'),
+	AVG(s.gpa) AS average_gpa,
+	COUNT(*) AS students_counted
+
+FROM dbo.Student AS s
+GROUP BY s.major
+HAVING AVG(s.gpa) >= 3.40;
+
+
+
+-- Task 17  Complete report
+-- Return every Lecturer with:
+-- LecturerName, number of Courses, number of Enrollment rows,
+-- number of distinct Students and average known grade.
+-- Keep Lecturers who teach no Course.
+-- Explain the result grain and every COUNT expression.
+
+-- Write your query here:
+
+
+
+SELECT
+	l.lecturer_id,
+	CONCAT(l.first_name, ' ', l.last_name) AS LecturerName,
+	COUNT(DISTINCT c.course_id) AS Courses_thet_teach,
+	COUNT(e.enrollment_id) AS enrollments,
+	COUNT(DISTINCT e.student_id) AS distinct_students,
+	COALESCE( 
+		
+	CAST( AVG(e.grade) AS VARCHAR(20) ) , 'UNKNOWN'
+	
+	) AS average
+FROM dbo.Course AS c
+RIGHT JOIN dbo.Lecturer AS l
+	ON c.lecturer_id = l.lecturer_id
+LEFT JOIN dbo.Enrollment AS e
+	ON e.course_id = c.course_id
+GROUP BY 
+	l.lecturer_id, 
+	l.first_name, 
+	l.last_name;
+
+
+-- Task 18  Debugging
+-- Correct every error.
+-- Intended result: Fall 2026 Courses with at least two enrollments,
+-- showing course name, enrollment count and average known grade.
+
+SELECT
+    c.course_name,
+    COUNT(*) AS EnrollmentCount,
+    AVG(e.grade) AS AverageGrade
+FROM dbo.Course AS c
+LEFT JOIN dbo.Enrollment AS e
+    ON c.course_id = e.course_id
+WHERE
+	e.semester = 'Fall'
+AND
+	e.academic_year = 2026
+GROUP BY 
+	c.course_id,
+	c.course_name
+HAVING COUNT(*) >= 2;
+
+-- Write the corrected query here:
+-- Explain every correction with SQL comments.
+
+
+
+
+--------------------------------------------------------------------------------------------------------------
+
+
+
+
