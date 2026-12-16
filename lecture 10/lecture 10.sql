@@ -242,3 +242,115 @@ SELECT
      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS total
 FROM dbo.L10_PracticePerformance
 ORDER BY ReviewMonth DESC, PerformanceID ASC;
+
+
+-------------------------------------------------------------------------------
+
+-- 11  Employee running bonus
+--Calculate cumulative Bonus separately for each EmployeeName across months.
+--Explain why repeated employees create a useful partition.
+/* TASK 11: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- Your SQL here
+GO
+
+
+SELECT
+    *,
+    SUM(Bonus) OVER 
+    ( 
+    PARTITION BY EmployeeName 
+    ORDER BY ReviewMonth
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW ) AS Total_bonus
+FROM dbo.L10_PracticePerformance;
+
+
+-----------------------------------------------------------
+
+--12  GROUP BY version
+--Return one row per Department with total Bonus and average Score.
+--State the result grain in a WHY comment.
+/* TASK 12: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- Your SQL here
+GO
+
+
+SELECT
+    Department,
+    SUM(Bonus) AS total_bonus,
+    AVG(Score) AS average
+FROM dbo.L10_PracticePerformance
+GROUP BY Department;
+
+------------------------------------------------------------
+
+-- 13  Window version
+--Return every performance row with the same Department total Bonus and average Score. 
+--Compare its grain with Task 12.
+/* TASK 13: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+SELECT
+    *,
+    SUM(Bonus)  OVER( PARTITION BY Department ) AS total_bonus,
+    AVG(Score)  OVER( PARTITION BY Department ) AS average
+FROM dbo.L10_PracticePerformance;
+
+
+------------------------------------------------------------------------------------------------
+
+-- 14  Top 2 rows per Department
+-- Use ROW_NUMBER in a CTE or derived table to return 
+--exactly two highest-scoring rows per Department. 
+--Use a deterministic tie breaker and explain why direct filtering in WHERE is not possible.
+/* TASK 14: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- ?????????????????????????????????????????????????????????/
+
+
+-------------------------------------------------------------------------------------------------
+--15  Top 2 score levels including ties
+--Use DENSE_RANK to return the top two distinct Score levels per Department. 
+--Explain why some departments may return more than two rows.
+/* TASK 15: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- Your SQL here
+GO
+
+
+----------------------------------------------------------------------------------------------
+
+
+--16  Top performer per month
+--Return the highest-scoring row for each ReviewMonth.
+--Choose ROW_NUMBER or RANK, explain your choice, and state how ties are handled.
+/* TASK 16: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- Your SQL here
+GO
+
+
+---------------------------------------------------------------------------------------------
+--17  Integrated report
+--Return every row with Department average Score, difference from that average, 
+--Department rank, and Department running Bonus.
+--Then filter to the top three rows per Department in an outer query. 
+--Explain the logical steps and result grain.
+/* TASK 17: Write your executable T-SQL below.
+WHY: Explain the selected window logic and result grain.
+*/
+
+-- Your SQL here
+GO
