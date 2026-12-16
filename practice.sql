@@ -970,3 +970,51 @@ FROM dbo.Lecturer;
 
 
 
+SELECT  
+    major
+FROM dbo.Student
+
+EXCEPT
+
+SELECT
+    department
+FROM dbo.Lecturer;
+
+-----------------------------------------------------------------------
+
+-- Task 17  INTERSECT
+-- Return academic areas found in both Student and Lecturer.
+-- Explain the column count and data-type rule for set operators.
+
+-- Write your query here:
+
+
+
+SELECT  
+    major
+FROM dbo.Student
+
+INTERSECT
+
+SELECT
+    department
+FROM dbo.Lecturer;
+
+
+--------------------------------------
+
+-- Task 18  Debugging
+-- Correct the query so it returns every Student and any matching Course.
+-- Keep Students who have no enrollment.
+-- Explain every correction.
+
+SELECT 
+    s.first_name, c.course_name
+FROM dbo.Student AS s
+LEFT JOIN dbo.Enrollment AS e
+    ON s.student_id = e.student_id
+LEFT JOIN dbo.Course AS c
+    ON e.course_id = c.course_id;
+
+-- Write the corrected query here:
+
