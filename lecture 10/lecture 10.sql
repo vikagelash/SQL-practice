@@ -313,7 +313,26 @@ FROM dbo.L10_PracticePerformance;
 WHY: Explain the selected window logic and result grain.
 */
 
--- ?????????????????????????????????????????????????????????/
+SELECT * FROM dbo.L10_PracticePerformance;
+
+;WITH summarize AS (
+            
+            SELECT
+                PerformanceID,
+                Department,
+                Score,
+                ROW_NUMBER() OVER( PARTITION BY Department ORDER BY Score DESC, PerformanceID ASC ) AS ranked
+            FROM dbo.L10_PracticePerformance
+                
+                
+ )
+
+
+SELECT *
+FROM summarize
+WHERE ranked <= 2;
+
+
 
 
 -------------------------------------------------------------------------------------------------
@@ -326,6 +345,22 @@ WHY: Explain the selected window logic and result grain.
 
 -- Your SQL here
 GO
+
+;WITH dense_summarize AS (
+
+                        SELECT 
+                            PerformanceID,
+                            Department,
+                            Score,
+                            DENSE_RANK() OVER( PARTITION BY Department  ORDER BY Score DESC) AS ranked
+                         FROM dbo.L10_PracticePerformance)
+
+SELECT
+    *
+FROM dense_summarize
+WHERE ranked <= 2;
+
+
 
 
 ----------------------------------------------------------------------------------------------
@@ -341,6 +376,23 @@ WHY: Explain the selected window logic and result grain.
 -- Your SQL here
 GO
 
+;WITH new AS (
+                
+                SELECT
+                    PerformanceID,
+                    Department,
+                    ReviewMonth,
+                    Score,
+                    ROW_NUMBER() OVER( PARTITION BY ReviewMonth ORDER BY Score DESC, PerformanceID ASC) AS ranked
+                FROM dbo.L10_PracticePerformance
+
+                )
+
+SELECT *
+FROM new
+WHERE ranked = 1;
+
+
 
 ---------------------------------------------------------------------------------------------
 --17  Integrated report
@@ -354,3 +406,39 @@ WHY: Explain the selected window logic and result grain.
 
 -- Your SQL here
 GO
+
+;WITH integrated_rows AS (
+    SELECT
+        d.Department,
+        d.Score,
+
+        AVG(d.Score) OVER (
+            PARTITION BY d.Department
+        ) AS average,
+
+        d.Score - AVG(d.Score) OVER (
+            PARTITION BY d.Department
+        ) AS difference_average,
+
+        RANK() OVER (
+            PARTITION BY d.Department
+            ORDER BY d.Score DESC
+        ) AS department_ranked,
+
+        ROW_NUMBER() OVER (
+            PARTITION BY d.Department
+            ORDER BY d.Score DESC, d.PerformanceID ASC
+        ) AS ranked,
+
+        SUM(d.Bonus) OVER (
+            PARTITION BY d.Department
+            ORDER BY d.ReviewMonth, d.PerformanceID
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS running_bonus
+
+    FROM dbo.L10_PracticePerformance AS d
+)
+
+SELECT *
+FROM integrated_rows
+WHERE ranked <= 3;
