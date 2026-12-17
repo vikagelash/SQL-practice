@@ -373,4 +373,72 @@ WHERE EXISTS (
 
 
 
+
+
 -----------------------------------------------------------------------------------------
+
+---- 16  CTE choice
+/* TASK: Build a report in readable steps:
+1. Summarize known grades by Course.
+2. Keep Courses with AverageGrade at least 80.
+3. Add Course names in the final query.
+Use a CTE.
+
+WHY does a named step help?
+*/
+
+/* WRITE YOUR QUERY BELOW */
+
+
+
+
+;WITH summarize_couses AS (
+					
+					SELECT 
+						course_id,
+						AVG(grade) AS average ,
+						COUNT(grade) AS known_grades
+					FROM dbo.Enrollment
+					GROUP BY course_id)
+
+SELECT
+	s.course_id,
+	c.course_name,
+	s.average
+FROM summarize_couses AS s
+LEFT JOIN dbo.Course AS c
+	ON c.course_id = s.course_id
+WHERE average >= 80;
+
+
+-----------------------------------------------------------------------------'
+
+
+--- 17  Debugging and result prediction
+/* TASK:
+The query below has two syntax errors. Correct it.
+
+
+Then write the exact result rows for Students with two Enrollments.
+Mistake 1:   missing AS 
+Mistake 2:    miaaing ; before WITH and missing WHERE logic
+Predicted result:
+*/
+
+/* WRITE THE CORRECT QUERY BELOW */
+
+
+;WITH StudentCourses AS
+(
+    SELECT 
+		student_id, 
+		COUNT(*) AS CourseCount
+    FROM dbo.Enrollment
+    GROUP BY student_id
+)
+
+SELECT
+	student_id, 
+	CourseCount
+FROM StudentCourses
+WHERE CourseCount = 2;
